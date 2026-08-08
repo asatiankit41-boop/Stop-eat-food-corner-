@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stop & Eat Food Corner</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#fff8f0;color:#222}
+header{background:#d84315;color:white;padding:22px;text-align:center}
+h1{margin:0 0 5px}.tag{opacity:.9}
+.container{max-width:650px;margin:auto;padding:16px}
+.card{background:white;border-radius:14px;padding:15px;margin:12px 0;box-shadow:0 2px 8px #0001}
+.item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:13px 0;gap:8px}
+button{background:#d84315;color:white;border:0;border-radius:9px;padding:10px 14px;font-weight:bold}
+button:active{transform:scale(.98)}
+.qty{display:inline-flex;align-items:center;gap:8px;margin-left:8px}
+.qty button{padding:5px 10px;border-radius:7px}
+.qty span{min-width:20px;text-align:center;font-weight:bold}
+.cartrow{padding:10px 0;border-bottom:1px solid #eee}
+select,input{width:100%;box-sizing:border-box;padding:11px;margin:7px 0;border:1px solid #ddd;border-radius:8px}
+.total{font-size:20px;font-weight:bold}
+.small{color:#666;font-size:13px}
+.success{display:none;background:#e8f5e9;color:#1b5e20;border-radius:10px;padding:12px;margin-top:10px;font-weight:bold}
+</style>
+</head>
+<body>
+
+<header>
+<h1>STOP & EAT FOOD CORNER</h1>
+<div class="tag">Fresh • Tasty • Fast 😋</div>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>🍽️ Menu</h2>
+<div class="item"><span>🥟 2 Samosa</span><b>₹15</b><button onclick="add('2 Samosa',15)">Add</button></div>
+<div class="item"><span>🥟 Samosa + Khasta Chat</span><b>₹20</b><button onclick="add('Samosa + Khasta Chat',20)">Add</button></div>
+<div class="item"><span>🥔 Aalu Tikki + Khasta Chat</span><b>₹20</b><button onclick="add('Aalu Tikki + Khasta Chat',20)">Add</button></div>
+<div class="item"><span>🥣 2 Khasta Chat</span><b>₹20</b><button onclick="add('2 Khasta Chat',20)">Add</button></div>
+<div class="item"><span>🍯 Jalebi 100g</span><b>₹15</b><button onclick="add('Jalebi 100g',15)">Add</button></div>
+</div>
+
+<div class="card">
+<h2>🛒 Cart</h2>
+<div id="cart">Cart empty</div>
+<div class="total" id="total">Total: ₹0</div>
+</div>
+
+<div class="card">
+<h2>📦 Order Details</h2>
+
+<label>Order type</label>
+<select id="type" onchange="render()">
+<option value="pickup">🏪 Store Pickup — Free</option>
+<option value="delivery">🛵 Home Delivery — ₹20</option>
+</select>
+
+<input id="name" placeholder="Your name">
+<input id="phone" type="tel" inputmode="numeric" placeholder="Mobile number">
+<input id="address" placeholder="Delivery address (delivery only)">
+
+<label>Payment</label>
+<select id="payment">
+<option value="Cash on Delivery">💵 Cash on Delivery</option>
+<option value="UPI">📱 UPI Payment</option>
+</select>
+
+<button style="width:100%;margin-top:10px" onclick="placeOrder()">Place Order on WhatsApp</button>
+
+<div id="success" class="success">✅ Order details WhatsApp में भेजने के लिए तैयार हैं। Send दबाकर order confirm करें।</div>
+
+<p class="small">For help: 6261739239</p>
+</div>
+
+</div>
+
+<script>
+let cart=[];
+
+function add(name,price){
+  let x=cart.find(i=>i.name===name);
+  if(x)x.qty++;
+  else cart.push({name,price,qty:1});
+  render();
+}
+
+function changeQty(i,delta){
+  cart[i].qty+=delta;
+  if(cart[i].qty<=0)cart.splice(i,1);
+  render();
+}
+
+function render(){
+  let box=document.getElementById('cart');
+
+  if(!cart.length) box.innerHTML='Cart empty';
+  else box.innerHTML=cart.map((x,i)=>
+    `<div class="cartrow">
+      <b>${x.name}</b><br>
+      <span>₹${x.price*x.qty}</span>
+      <span class="qty">
+        <button onclick="changeQty(${i},-1)">−</button>
+        <span>${x.qty}</span>
+        <button onclick="changeQty(${i},1)">+</button>
+      </span>
+    </div>`
+  ).join('');
+
+  let subtotal=cart.reduce((s,x)=>s+x.price*x.qty,0);
+  let delivery=(cart.length && document.getElementById('type').value==='delivery')?20:0;
+  document.getElementById('total').innerText=`Total: ₹${subtotal+delivery}`;
+}
+
+function placeOrder(){
+  if(!cart.length){
+    alert('Please add an item.');
+    return;
+  }
+
+  let name=document.getElementById('name').value.trim();
+  let phone=document.getElementById('phone').value.trim();
+  let typeValue=document.getElementById('type').value;
+  let address=document.getElementById('address').value.trim();
+
+  if(!name || !phone){
+    alert('Please enter name and mobile number.');
+    return;
+  }
+
+  if(!/^[0-9]{10}$/.test(phone.replace(/\D/g,''))){
+    alert('Please enter a valid 10-digit mobile number.');
+    return;
+  }
+
+  if(typeValue==='delivery' && !address){
+    alert('Please enter delivery address.');
+    return;
+  }
+
+  let type=typeValue==='delivery'?'Home Delivery':'Store Pickup';
+  let payment=document.getElementById('payment').value;
+  let subtotal=cart.reduce((s,x)=>s+x.price*x.qty,0);
+  let delivery=type==='Home Delivery'?20:0;
+  let total=subtotal+delivery;
+
+  let orderNo='SE'+Date.now().toString().slice(-6);
+  let lines=cart.map(x=>`• ${x.name} x ${x.qty} = ₹${x.price*x.qty}`).join('\n');
+
+  let msg=
+`🧾 NEW ORDER - STOP & EAT FOOD CORNER
+
+Order No: ${orderNo}
+Name: ${name}
+Phone: ${phone}
+
+Items:
+${lines}
+
+Order Type: ${type}
+Payment: ${payment}
+Address: ${address || '-'}
+
+Subtotal: ₹${subtotal}
+Delivery: ₹${delivery}
+TOTAL: ₹${total}
+
+Thank you!`;
+
+  let waUrl='https://wa.me/916261739239?text='+encodeURIComponent(msg);
+
+  document.getElementById('success').style.display='block';
+  window.open(waUrl,'_blank');
+}
+
+render();
+</script>
+</body>
+</html>
